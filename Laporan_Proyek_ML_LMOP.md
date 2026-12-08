@@ -451,4 +451,86 @@ Saved Model Artifact       : models/dl_mlp_best.pt
 
 ## 7. PREDICT & EVALUATE  **[P]**
 
-*(Tahap ini akan dilengkapi pada **Minggu 6 — [P] Predict & Evaluate** setelah seluruh model tersimpan dari tahap Optimization dievaluasi secara serentak menggunakan **Test Set** pada notebook evaluasi akhir).*
+### 7.1 Pemilihan dan Justifikasi Metrik Evaluasi
+Evaluasi proyek difokuskan pada tugas **klasifikasi multikelas** tiga tingkat kepadatan lalu lintas (*Lancar*, *Padat*, *Macet*) dengan mempertimbangkan komposisi data dan tujuan operasional pada **SDG 11 (Target 11.2)**:
+
+- **Accuracy:** Mengukur proporsi prediksi yang tepat secara keseluruhan untuk melihat gambaran umum ketepatan klasifikasi pada 9.636 sampel *validation* maupun *test set*.
+- **Precision, Recall, dan F1-Score per Kelas:** Diperlukan karena dampak kesalahan prediksi berbeda antar kondisi lalu lintas (misalnya membedakan *Macet* dan *Padat* vs *Lancar*).
+- **Macro F1-Score:** Dijadikan metrik komposit utama untuk menilai keseimbangan performa di seluruh kelas secara setara tanpa didominasi kelas dengan jumlah sampel terbanyak.
+- **Waktu Komputasi (Training / Tuning Time):** Dicatat sebagai indikator efisiensi sumber daya komputasi antar pendekatan model.
+
+### 7.2 Evaluasi pada Test Set & Artefak Evaluasi
+Berdasarkan dokumen eksperimen yang tersedia saat ini, evaluasi pada **test set** (9.636 sampel) baru tercatat untuk model **MLP (PyTorch)**:
+
+| Metrik Evaluasi MLP (Test Set) | Nilai | Catatan |
+|---|---:|---|
+| **Test Loss** | `0.3798` | Dievaluasi pada 9.636 sampel *test set* |
+| **Test Accuracy** | **89.47%** | Tercapai pada model MLP terpilih (berbasis *validation loss* minimum) |
+| **Test Macro F1-Score** | **0.8919** | Rata-rata F1 antar kelas secara setara |
+| **Jumlah Sampel Test** | `9.636` | 20% dari 48.177 sampel bersih |
+
+**Rincian Classification Report MLP pada Test Set (`0 = Lancar`, `1 = Macet`, `2 = Padat`):**
+
+| Kelas | Precision | Recall | F1-Score | Support |
+|---|---:|---:|---:|---:|
+| **Lancar** | 0.96 | 0.92 | **0.94** | 3.500 |
+| **Macet** | 0.86 | 0.87 | **0.86** | 2.271 |
+| **Padat** | 0.86 | 0.88 | **0.87** | 3.865 |
+| **Macro Average** | **0.89** | **0.89** | **0.89** | **9.636** |
+| **Weighted Average** | **0.90** | **0.89** | **0.90** | **9.636** |
+
+- **Catatan Confusion Matrix, Visualisasi & Feature Importance:** Pada dokumen yang tersedia, rincian per kelas MLP sudah tersaji melalui *classification report* di atas, sedangkan *confusion matrix* visual, *feature importance* Random Forest, serta hasil evaluasi *test set* untuk Logistic Regression dan Random Forest belum dicantumkan sebagai tabel/angka di laporan. Ketiganya perlu dijalankan dan dilampirkan langsung dari notebook evaluasi agar seluruh artefak visual dan metrik *test set* lengkap.
+
+### 7.3 Perbandingan Tiga Model & Waktu Komputasi
+Karena evaluasi *test set* seragam untuk Logistic Regression dan Random Forest belum tersedia pada dokumen saat ini, tabel berikut merangkum performa yang sudah tercatat pada *validation set* (serta *test set* khusus MLP) beserta waktu yang tercatat:
+
+| Model | Konfigurasi | Train Acc | Val Acc | Val Macro F1 | Test Acc / F1 | Waktu Tercatat |
+|---|---|---|---|---|---|---|
+| **Logistic Regression** | `C=10.0, solver='lbfgs', max_iter=500` | 75.28% | 75.10% | 0.7393 | Belum dilaporkan | `4.64 s` (untuk `C=10.0`) |
+| **Random Forest (Default)** | `n_estimators=100, max_depth=None` | 99.99% | 89.77% | 0.8951 | Belum dilaporkan | Belum dilaporkan |
+| **Random Forest (Tuned)** | `n_estimators=100, max_depth=20, min_samples_split=5, min_samples_leaf=1, max_features='log2'` | 95.58% | **90.60%** | **0.9035** | Belum dilaporkan | `106.20 s` (proses tuning) |
+| **MLP Eksperimen 1 (Terpilih)** | `lr=0.01, batch_size=128, dropout=0.0, weight_decay=0.0` (30 epoch) | 89.74% (ep-30) | Maks. 90.02% (89.07% ep-30) | Maks. 0.8977 | **89.47%** / **0.8919** (Loss `0.3798`) | `35.11 s` (CPU) |
+| **MLP Eksperimen 2** | `lr=0.001, batch_size=64, dropout=0.2, weight_decay=0.0001` (30 epoch) | — | Maks. 89.78% | Maks. 0.8955 | Belum dilaporkan | `50.88 s` (CPU) |
+
+- **Catatan Waktu Inference:** Waktu *inference* per model belum diukur secara terpisah di dokumen ini. Secara arsitektural, *inference* model tabular terlatih pada data yang sudah diproses umumnya berlangsung cepat pada CPU, namun angka pastinya wajib diukur langsung saat evaluasi *test set* bersama.
+
+### 7.4 Analisis Hasil, Trade-off, Error Analysis, Generalization Gap & Inductive Bias
+- **Perbandingan Model & Trade-off:** Logistic Regression mengalami *underfitting* karena batas keputusan linier kurang mampu memisahkan interaksi non-linier antarfitur waktu dan cuaca. Random Forest Tuned mencatat *validation accuracy* tertinggi (`90.60%`) dan *validation Macro F1* tertinggi (`0.9035`), tetapi memerlukan proses tuning yang lebih lama (`106.20 s`). MLP mencapai akurasi *test set* `89.47%` (`Macro F1 = 0.8919`) dengan pelatihan 30 epoch selama `35.11 s` di Eksperimen 1.
+- **Generalization Gap:** Pada *validation set*, gap akurasi *train–val* sangat kecil pada Logistic Regression (`0.18` poin persentase: `75.28%` vs `75.10%`) dan MLP Eksperimen 1 pada epoch ke-30 (`0.67` poin persentase: `89.74%` vs `89.07%`). Pada Random Forest, tuning berhasil menekan gap *train–val* dari `10.22` poin persentase (`99.99%` vs `89.77%`) menjadi `4.98` poin persentase (`95.58%` vs `90.60%`).
+- **Inductive Bias:** Batas keputusan linier Logistic Regression cocok untuk pola sederhana namun terbatas pada interaksi non-linier; pemisahan *axis-aligned* pada Random Forest menangkap interaksi fitur tabular dengan kuat; sedangkan MLP (`[33, 64, 32, 3]` dengan `ReLU`) mempelajari kombinasi non-linier berlapis.
+- **Error Analysis:** Pada hasil *test set* MLP, kelas **Lancar** memiliki performa tertinggi (`F1 = 0.94`, *precision* `0.96`, *recall* `0.92`), sedangkan kelas **Macet** (`F1 = 0.86`, *precision* `0.86`, *recall* `0.87`) dan **Padat** (`F1 = 0.87`, *precision* `0.86`, *recall* `0.88`) memiliki skor lebih rendah akibat area transisi volume kendaraan di sekitar batas ambang (`2.500` dan `5.000` kendaraan/jam).
+
+### 7.5 Umpan Balik Lifecycle (Satu Iterasi Perbaikan L/M/O/P)
+
+| Tahap Lifecycle | Temuan Evaluasi | Aksi Perbaikan (Satu Iterasi) | Dampak / Status |
+|---|---|---|---|
+| **[L] Data & Split** | Evaluasi *test set* belum seragam untuk semua model pada dokumen saat ini | Menjalankan evaluasi `X_test, y_test` yang sama untuk Logistic Regression dan Random Forest menggunakan preprocessor yang di-fit pada `X_train` saja | Menjadikan perbandingan akhir antar-tiga model setara di *test set* |
+| **[M] Model & Fitur** | Kelas *Macet* dan *Padat* memiliki F1 lebih rendah dibanding kelas *Lancar* pada MLP | Menambahkan fitur interaksi domain tambahan (misalnya kombinasi jam puncak dan hari libur/cuaca) pada pipeline fitur tabular sebelum melatih ulang | Membantu memperjelas batas keputusan di sekitar ambang kepadatan |
+| **[O] Optimization** | Eksperimen 1 (`lr=0.01`) lebih cepat dan mencapai *val loss* minimum lebih rendah dibanding Eksperimen 2 (`lr=0.001`) | Mempertahankan checkpoint berbasis *minimum validation loss* dan mencatat waktu *inference* saat pengujian akhir | Menjaga stabilitas generalisasi tanpa *over-tuning* pada *validation set* |
+| **[P] Predict & Evaluate** | *Confusion matrix* dan *feature importance* belum dilampirkan di laporan | Mengekspor *confusion matrix* dan *feature importance* dari notebook ke laporan | Memperkuat analisis kesalahan prediksi per kelas |
+
+---
+
+## 8. KESIMPULAN & KEY INSIGHTS
+
+1. **Ketercapaian Goals (Bab 3.3):** Pipeline pemrosesan data tabular terstratifikasi (`28.905` train / `9.636` val / `9.636` test) dengan transformasi di-fit hanya pada data latih telah diterapkan, ketiga keluarga model telah dibandingkan, dan performa di atas 80% telah tercapai pada model non-linier/DL (`90.60%` val accuracy pada Random Forest Tuned; `89.47%` test accuracy pada MLP terpilih).
+2. **Peran Rekayasa Fitur & Non-linearitas:** Transformasi waktu siklikal (`hour_sin`, `hour_cos`), indikator `is_weekend` dan `is_rush_hour`, serta pembersihan anomali suhu (`temp <= 200 K`) dan duplikat sangat menentukan kualitas pemisahan kelas kepadatan lalu lintas.
+3. **Keseimbangan Performa & Efisiensi:** Random Forest Tuned unggul pada validasi (`90.60%` accuracy, `0.9035` Macro F1), sementara MLP terpilih memberikan `89.47%` akurasi dan `0.8919` Macro F1 pada *test set* dengan pelatihan 30 epoch berdurasi `35.11 s` pada CPU.
+4. **Kontribusi SDG 11.2:** Prediksi tingkat kepadatan lalu lintas berbasis data sensor dan cuaca mendukung informasi awal arus jalan tanpa pengumpulan data identitas pribadi pengguna.
+
+---
+
+## 9. RINGKASAN PER TAHAP LIFECYCLE & FUTURE WORK
+
+- **Ringkasan L-M-O-P:** Tahap **L** merumuskan klasifikasi 3 kelas kepadatan jalan dan menyiapkan 48.177 data bersih; tahap **M** merancang Logistic Regression, Random Forest, dan PyTorch `MLPModel` (`[33, 64, 32, 3]`); tahap **O** melakukan tuning/eksperimen dan kontrol regularisasi; tahap **P** mengevaluasi performa dan merumuskan iterasi perbaikan.
+- **Future Work:**
+  - Melengkapi evaluasi *test set* yang seragam, *confusion matrix*, *feature importance*, dan pengukuran waktu *inference* untuk seluruh model pada *test set*.
+  - Menguji algoritma *gradient boosted trees* tambahan dan fitur deret waktu lag sensor yang lebih kaya pada iterasi berikutnya.
+
+---
+
+## 10. FINALISASI GITHUB, REPRODUCIBILITY & PENGUMPULAN
+
+- **Repositori & Kelengkapan Berkas:** Pastikan repositori `https://github.com/rifqiiiz/datascience-project` memuat struktur folder yang rapi, `README.md` yang informatif, `requirements.txt`, `.gitignore` yang tepat (mengecualikan file sementara/cache/lingkungan virtual yang tidak diperlukan), serta *notebook* yang sudah dijalankan dan menyimpan *output*.
+- **Video Pembahasan & Dokumentasi:** Cantumkan tautan video pembahasan pada bagian **Informasi Proyek** dan pastikan seluruh tautan (laporan, repositori GitHub, dan video) dapat diakses sebelum pengumpulan.
+- **Pengecekan Reproducibility:** Jalankan ulang seluruh *notebook* dari awal sampai akhir (`Run All`) dengan *random seed* yang konsisten dan pastikan *test set* hanya dipakai untuk evaluasi akhir.
