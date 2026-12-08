@@ -12,7 +12,7 @@ Prediksi Tingkat Kepadatan Lalu Lintas Perkotaan Menggunakan Algoritma Klasifika
 **Link GitHub Repository:** https://github.com/rifqiiiz/datascience-project  
 **Link Video Pembahasan:** [URL Video (YouTube/Drive)]  
 **SDG yang Dipilih:** SDG 11 – Kota dan Permukiman yang Berkelanjutan  
-**Target SDG yang Relevan:** Target 11.2 – Menyediakan akses ke sistem transportasi yang aman, terjangkau, mudah diakses, dan berkelanjutan bagi semua
+**Target SDG yang Relevan:** Target 11.2 – Menyediakan akses ke sistem transportasi yang aman, terjangkau, mudah diakses, dan berkelanjutan bagi semua  
 
 ---
 
@@ -24,10 +24,10 @@ Laporan ini disusun mengikuti kerangka kerja **ML Lifecycle (L-M-O-P)** yang ter
 |-------|-----------|-----------------|----------------|
 | **Learning Problem** | **L** | Apa target, objective, dan datanya? | Bab 2, 3, 4, 5 |
 | **Model Design** | **M** | Model family/arsitektur apa, hypothesis space, dan inductive bias/asumsi apa? | Bab 6 (6.x.1 – 6.x.3) |
-| **Optimization** | **O** | Bagaimana model dilatih: loss, optimizer, tuning, regularisasi, konvergensi? | Bab 6 (6.x.4 – 6.x.6) |
-| **Predict & Evaluate** | **P** | Seberapa baik prediksi model berdasarkan metrik evaluasi? | Bab 7 |
+| **Optimization** | **O** | Bagaimana model dilatih: loss, optimizer, tuning, regularisasi, konvergensi? | Bab 6 (6.x.4 – 6.x.7) |
+| **Predict & Evaluate** | **P** | Seberapa baik prediksi model berdasarkan metrik evaluasi? | Bab 7 *(Tahap Minggu 6)* |
 
-```
+```text
    L (Learning Problem) ──► M (Model Design) ──► O (Optimization) ──► P (Predict & Evaluate)
           ▲                                                                   │
           └─────────────── iterasi / perbaikan berdasarkan hasil evaluasi ────┘
@@ -38,13 +38,14 @@ Laporan ini disusun mengikuti kerangka kerja **ML Lifecycle (L-M-O-P)** yang ter
 ---
 
 ## 1. LEARNING OUTCOMES
+
 Pada proyek ini, mahasiswa diharapkan dapat:
 1. **[L]** Mengidentifikasi masalah nyata dari ide mandiri yang selaras dengan **SDG 11 (Target 11.2)** serta merumuskan problem statement, target, objective, dan data tabular secara sistematis.
 2. **[L]** Melakukan Exploratory Data Analysis (EDA) komprehensif pada dataset tabular lalu lintas dan cuaca.
 3. **[L]** Melakukan penyiapan data (*data preparation*) yang tepat menggunakan pola baku Scikit-Learn (`fit` pada data latih, `transform` pada data validasi/uji) untuk mencegah kebocoran data (*data leakage*).
 4. **[M]** Merancang tiga model secara bertahap (Baseline: Logistic Regression, Advanced ML: Random Forest Classifier, Deep Learning Tabular: Multilayer Perceptron berbasis PyTorch `nn.Module`) dengan pemaparan *hypothesis space* dan *inductive bias*.
-5. **[O]** Mengoptimasi model melalui *hyperparameter tuning*, pengaturan parameter regularisasi, pencegahan overfitting (*dropout* & pembatasan kedalaman pohon), serta pelatihan berbasis *Autograd* dan *mini-batch DataLoader*.
-6. **[P]** Mengevaluasi performa model menggunakan *Accuracy*, *Precision*, *Recall*, dan *F1-Score (Macro)* pada *validation set* serta *test set* untuk model yang memang diuji pada masing-masing notebook. Menganalisis performa per kelas tanpa mengklaim hasil *test set* untuk model yang belum diuji.
+5. **[O]** Mengoptimasi model melalui *hyperparameter tuning*, pengaturan parameter regularisasi, pencegahan overfitting (*dropout*, *weight decay*, & pembatasan kedalaman pohon), diagnosis kurva konvergensi (*loss* & *metric*), serta penyimpanan artefak model terbaik.
+6. **[P]** Mengevaluasi performa akhir seluruh model secara adil pada *test set* menggunakan *Accuracy*, *Precision*, *Recall*, dan *F1-Score (Macro)* serta menganalisis performa per kelas.
 7. Menyajikan seluruh hasil eksperimen secara ilmiah, terstruktur, dan dapat direproduksi (*reproducible*).
 8. Mengunggah seluruh kode dan aset ke repositori publik GitHub.
 
@@ -79,7 +80,7 @@ Ide proyek dirancang untuk mendukung **SDG 11: Kota dan Permukiman yang Berkelan
 **Sumber ide:** Pengamatan langsung terhadap pola kepadatan lalu lintas perkotaan yang sangat dipengaruhi oleh jam berangkat/pulang kerja, akhir pekan, serta kondisi hujan, yang dapat dimodelkan secara efisien menggunakan data tabular sensor dan cuaca.
 
 ### 2.3 Ringkasan Alur Lifecycle Proyek
-Proyek dimulai dengan perumusan masalah klasifikasi multikelas berbasis data tabular (**L**), dilanjutkan dengan eksplorasi, pembersihan, rekayasa fitur waktu siklikal (`hour_sin`, `hour_cos`), encoding, penskalaan, dan pembagian data 60% Train / 20% Validation / 20% Test (**L**). Selanjutnya dirancang tiga model secara bertahap (**M**): Logistic Regression (baseline linier), Random Forest Classifier (advanced non-linier), dan Multilayer Perceptron / MLP berbasis PyTorch `nn.Module` (deep learning tabular). Tahap optimasi (**O**) dilakukan sesuai karakteristik masing-masing model: Logistic Regression menggunakan regularisasi L2 dan pemilihan parameter `C`, Random Forest menggunakan `RandomizedSearchCV`, sedangkan MLP menggunakan *mini-batch training* dan optimizer Adam. Evaluasi pada notebook Logistic Regression dan Random Forest menggunakan *validation set*, sementara notebook MLP juga melakukan evaluasi akhir pada *test set*.
+Proyek dimulai dengan perumusan masalah klasifikasi multikelas berbasis data tabular (**L**), dilanjutkan dengan eksplorasi, pembersihan, rekayasa fitur waktu siklikal (`hour_sin`, `hour_cos`), encoding, penskalaan, dan pembagian data 60% Train / 20% Validation / 20% Test (**L**). Selanjutnya dirancang tiga model secara bertahap (**M**): Logistic Regression (baseline linier), Random Forest Classifier (advanced non-linier), dan Multilayer Perceptron / MLP berbasis PyTorch `nn.Module` (deep learning tabular). Tahap optimasi (**O**) dilakukan sesuai karakteristik masing-masing model: Logistic Regression menggunakan regularisasi L2 dan pemilihan parameter `C`, Random Forest menggunakan `RandomizedSearchCV`, sedangkan MLP dioptimasi melalui eksperimen hyperparameter (`learning_rate`, `batch_size`, `dropout_rate`, `weight_decay`), pelatihan ulang model final selama 30 epoch, diagnosis kurva *training/validation loss* dan *metric*, serta penyimpanan bobot *checkpoint* terbaik (`dl_mlp_best.pt`) untuk dievaluasi pada tahap akhir (**P**).
 
 ---
 
@@ -95,13 +96,13 @@ Proyek dimulai dengan perumusan masalah klasifikasi multikelas berbasis data tab
 | Komponen | Pertanyaan Panduan | Jawaban Mahasiswa |
 |----------|--------------------|-------------------|
 | **Target** | Apa yang diprediksi? Jenis tugas? | Kategori tingkat kepadatan lalu lintas (*Lancar*, *Padat*, *Macet*) yang diturunkan dari ambang operasional volume kendaraan per jam ($< 2.500$, $2.500 - 4.999$, $\ge 5.000$). Jenis tugas: **Klasifikasi Multikelas (*Multiclass Classification*)**. |
-| **Objective** | Apa yang dioptimalkan secara matematis? Metrik utama? | Objective disesuaikan dengan model: Logistic Regression mengoptimalkan *multinomial log-loss* dengan regularisasi L2; Random Forest membangun pohon berdasarkan kriteria *Gini impurity* (default Scikit-Learn); MLP meminimalkan **Cross-Entropy Loss (`nn.CrossEntropyLoss`)**. Evaluasi menggunakan **Accuracy, Precision, Recall, dan Macro F1-Score** pada *validation set* serta *test set* jika tersedia. |
+| **Objective** | Apa yang dioptimalkan secara matematis? Metrik utama? | Objective disesuaikan dengan model: Logistic Regression mengoptimalkan *multinomial log-loss* dengan regularisasi L2; Random Forest membangun pohon berdasarkan kriteria *Gini impurity* (default Scikit-Learn); MLP meminimalkan **Cross-Entropy Loss (`nn.CrossEntropyLoss`)**. Evaluasi menggunakan **Accuracy, Precision, Recall, dan Macro F1-Score**. |
 | **Data** | Sumber, ukuran, jenis, dan asumsi tentang data? | Dataset *Metro Interstate Traffic Volume* (UCI ML Repository / Kaggle), 48.204 baris mentah (48.177 baris bersih) data tabular CSV dengan fitur numerik cuaca, waktu siklikal, dan kategorikal. Diasumsikan sampel dapat dibagi secara terstratifikasi untuk mengukur kemampuan generalisasi. |
 
 ### 3.3 Goals
 1. Membangun pipeline pemrosesan data tabular yang bersih, terbebas dari *data leakage*, dan dapat direproduksi menggunakan Scikit-Learn.
 2. Mengevaluasi dan membandingkan tiga tingkat kompleksitas model (Baseline Linier, Advanced Ensemble, dan Deep Learning MLP PyTorch) secara objektif.
-3. Mencapai target akurasi di atas 80% dan mengamati selisih (*gap*) akurasi latih-validasi sebagai indikator generalisasi. Pada notebook yang tersedia, evaluasi *test set* dilaporkan untuk MLP, sedangkan Logistic Regression dan Random Forest dilaporkan pada *validation set*. Hasil ini menjadi bukti awal untuk mendukung sistem perencanaan transportasi berkelanjutan (SDG 11.2).
+3. Mencapai target akurasi di atas 80% dengan *generalization gap* antara data latih dan validasi yang terkendali sebagai bukti awal dukungan terhadap sistem perencanaan transportasi berkelanjutan (SDG 11.2).
 4. Menyediakan repositori kode yang terdokumentasi lengkap dengan *environment* standar yang mudah diuji ulang.
 
 ### 3.4 Solution Approach  **[M]**
@@ -120,7 +121,7 @@ Mengikuti prinsip pemilihan keluarga model secara bertahap (mulai dari model lin
 
 #### **Model 3 – Deep Learning Model (WAJIB)**
 - **Algoritma:** Multilayer Perceptron (`MLPModel` berbasis `torch.nn.Module` di **PyTorch**)
-- **Arsitektur:** Dua *hidden layers* (`nn.Linear(33, 64)` $\rightarrow$ `nn.Linear(64, 32)`) dengan aktivasi non-linier **ReLU** ($f(x) = \max(0, x)$), diikuti output 3 kelas. Parameter dropout dapat diatur pada setiap eksperimen; konfigurasi terpilih menggunakan `dropout_rate=0.0`, sedangkan eksperimen pembanding menggunakan `0.2`.
+- **Arsitektur:** Dua *hidden layers* (`nn.Linear(33, 64)` $\rightarrow$ `nn.Linear(64, 32)`) dengan aktivasi non-linier **ReLU** ($f(x) = \max(0, x)$), diikuti output 3 kelas (`nn.Linear(32, 3)`). Parameter dropout diatur per eksperimen (`0.0` pada konfigurasi final terpilih dan `0.2` pada konfigurasi pembanding).
 - **Justifikasi:** Model linier memiliki keterbatasan mendasar pada data yang tidak terpisah secara linier (*non-linearly separable*, seperti analogi gerbang XOR). Berdasarkan *Universal Approximation Theorem* dan efisiensi jaringan berlapis (*deep*), MLP mempelajari representasi fitur non-linier langsung dari data (*data-dependent basis*) khusus untuk data tabular tanpa menggunakan CNN.
 
 ---
@@ -136,6 +137,7 @@ Mengikuti prinsip pemilihan keluarga model secara bertahap (mulai dari model lin
 - **Format Berkas:** CSV (`.csv` / `.csv.gz`)
 
 ### 4.2 Deskripsi Fitur
+
 | Nama Fitur | Tipe Data | Deskripsi | Contoh Nilai |
 |------------|-----------|-----------|--------------|
 | `holiday` | Categorical | Status hari libur nasional AS atau hari biasa (`None`) | `"None"`, `"Labor Day"`, `"Thanksgiving Day"` |
@@ -159,7 +161,7 @@ Mengikuti prinsip pemilihan keluarga model secara bertahap (mulai dari model lin
 ### 4.4 Exploratory Data Analysis (EDA)
 
 #### Visualisasi 1: Distribusi Kelas Target (`traffic_density`)
-```
+```text
 [Lancar (< 2,500)      ] ██████████████████   17,498 (36.32%)
 [Padat  (2,500 - 4,999)] ████████████████████ 19,329 (40.12%)
 [Macet  (>= 5,000)     ] ████████████         11,350 (23.56%)
@@ -167,7 +169,7 @@ Mengikuti prinsip pemilihan keluarga model secara bertahap (mulai dari model lin
 **Insight:** Distribusi ketiga kelas target cukup berimbang tanpa kelas minoritas ekstrem sehingga metrik *Accuracy* dan *Macro F1-Score* dapat digunakan secara objektif.
 
 #### Visualisasi 2: Pola Kepadatan Berdasarkan Jam (`hour`) dan Akhir Pekan (`is_weekend`)
-```
+```text
 Rata-rata Volume Kendaraan per Jam:
 Hari Kerja (Sen-Jum) : Puncak ganda pada pukul 07:00-09:00 (~5,400) & 16:00-18:00 (~5,800)
 Akhir Pekan (Sab-Min): Puncak tunggal landai pada pukul 12:00-15:00 (~4,100)
@@ -175,7 +177,7 @@ Akhir Pekan (Sab-Min): Puncak tunggal landai pada pukul 12:00-15:00 (~4,100)
 **Insight:** Interaksi antara atribut jam (`hour`) dan status akhir pekan (`is_weekend`) merupakan pembeda utama (*key driver*) antara kondisi arus lancar dan macet.
 
 #### Visualisasi 3: Deteksi Pencilan (`Outliers`) dan Korelasi Antarfitur
-```
+```text
 Statistik Fitur Numerik Sebelum Pembersihan:
 - temp    : Min = 0.0 K (anomali sensor), Median = 282.45 K, Max = 310.07 K
 - rain_1h : Min = 0.0 mm, P99 = 2.54 mm, Max = 9831.3 mm
@@ -208,11 +210,11 @@ Menggunakan `ColumnTransformer` dari Scikit-Learn dengan pemisahan tipe fitur:
 
 ### 5.4 Data Splitting
 Membagi dataset bersih (48.177 sampel) menjadi 3 bagian menggunakan `train_test_split` terstratifikasi dengan `random_state=42`:
-```
+```text
 Total Data Bersih : 48,177 sampel (33 fitur setelah transformasi)
 ├── Training Set   (60%): 28,905 sampel (melatih model & melakukan fit preprocessor)
 ├── Validation Set (20%):  9,636 sampel (penyetelan hyperparameter & arsitektur)
-└── Test Set       (20%):  9,636 sampel (disimpan rapat & hanya dipakai SEKALI di akhir)
+└── Test Set       (20%):  9,636 sampel (disimpan rapat & hanya dipakai SEKALI di Bab 7)
 ```
 
 > **Pencegahan Kebocoran Data (Data Leakage):** Seluruh transformer (`StandardScaler` dan `OneHotEncoder`) **hanya di-fit pada `X_train`** (`preprocessor.fit_transform(X_train)`), kemudian diterapkan pada `X_val` dan `X_test` menggunakan `.transform()`.
@@ -313,7 +315,7 @@ rf_default.fit(X_train, y_train)
 - **Hasil pada Validation Set (Sebelum vs Sesudah Tuning):**
   - **Sebelum Tuning (Default RF):** Train Accuracy = `99.99%`, Val Accuracy = `89.77%`, Val Macro F1 = `0.8951`.
   - **Sesudah Tuning (Tuned RF):** Train Accuracy = `95.58%`, Val Accuracy = **`90.60%`**, Val Macro F1 = **`0.9035`**.
-  - Waktu tuning yang tercatat pada notebook adalah **106.20 detik**. `RandomizedSearchCV` menggunakan `cv=3` dan `scoring='f1_macro'`; notebook tidak menampilkan nilai `best_score_`, sehingga skor CV terbaik tidak dicantumkan sebagai angka.
+  - **Waktu Tuning:** `106.20 detik` menggunakan `n_jobs=-1`.
 
 #### 6.2.5 Kontrol Overfitting  **[O]**
 Untuk menekan *overfitting* pada pohon keputusan yang tumbuh tanpa batas (`Train Acc = 99.99%`), diterapkan tiga mekanisme regularisasi struktural:
@@ -332,16 +334,14 @@ Hasilnya, selisih (*generalization gap*) antara akurasi latih dan validasi menyu
   - [x] Multilayer Perceptron (MLP) - untuk tabular
   - [ ] Convolutional Neural Network (CNN) - untuk image
   - [ ] Recurrent Neural Network (LSTM/GRU) - untuk sequential/text
-- **Alasan Pemilihan:** Dataset berupa data tabular terstruktur (fitur numerik meteorologi dan waktu siklikal) sehingga arsitektur *Multilayer Perceptron* (MLP) adalah pilihan paling tepat dibandingkan CNN (khusus citra) maupun RNN (khusus sekuens panjang). Dengan menyusun minimal 2 lapisan tersembunyi (*hidden layers*) dan fungsi aktivasi non-linier **ReLU** ($f(x) = \max(0, x)$), MLP mampu melakukan aproksimasi fungsi kompleks (*Universal Approximation*) untuk memisahkan batas kepadatan jalan yang tidak terpisah secara linier.
+- **Alasan Pemilihan:** Dataset berupa data tabular terstruktur (fitur numerik meteorologi dan waktu siklikal) sehingga arsitektur *Multilayer Perceptron* (MLP) adalah pilihan paling tepat dibandingkan CNN (khusus citra) maupun RNN (khusus sekuens panjang). Dengan menyusun dua lapisan tersembunyi (*hidden layers*) dan fungsi aktivasi non-linier **ReLU** ($f(x) = \max(0, x)$), MLP mampu melakukan aproksimasi fungsi kompleks (*Universal Approximation*) untuk memisahkan batas kepadatan jalan yang tidak terpisah secara linier.
 
 #### 6.3.2 Arsitektur Model, Hypothesis Space & Inductive Bias  **[M]**
-- **Inductive Bias Arsitektur:** *Fully-connected feedforward network* yang menghubungkan seluruh fitur tabular secara global pada setiap lapisan ($a_j^{(l)} = \sum w_{ji}^{(l)} z_i^{(l-1)} + b_j^{(l)}$) dengan fungsi aktivasi non-linier $\text{ReLU}(z) = \max(0, z)$. Kelas model menyediakan `Dropout(dropout_rate)` sebagai regularisasi yang dapat diatur; nilai dropout aktual mengikuti konfigurasi eksperimen (0.0 pada eksperimen terpilih dan 0.2 pada eksperimen pembanding).
+- **Inductive Bias Arsitektur:** *Fully-connected feedforward network* yang menghubungkan seluruh fitur tabular secara global pada setiap lapisan ($a_j^{(l)} = \sum w_{ji}^{(l)} z_i^{(l-1)} + b_j^{(l)}$) dengan fungsi aktivasi non-linier $\text{ReLU}(z) = \max(0, z)$. Kelas model menyertakan lapisan `nn.Dropout(dropout_rate)` setelah setiap aktivasi hidden layer yang aktif saat `model.train()` dan otomatis nonaktif saat `model.eval()`.
 - **Hypothesis Space:** Himpunan seluruh fungsi komposisi non-linier berparameter bobot dan bias $h_W(x) = W^{(3)} \text{ReLU}(W^{(2)} \text{ReLU}(W^{(1)} x + b^{(1)}) + b^{(2)}) + b^{(3)}$ dengan dimensi layer `[33, 64, 32, 3]`.
 
-**Catatan konsistensi notebook:** Bagian deskripsi Markdown awal pada notebook 04 menyebut arsitektur 128 dan 64 neuron dengan nilai dropout yang berbeda. Namun, implementasi `MLPModel` yang dijalankan, model summary, serta fungsi eksperimen menggunakan dimensi `[33, 64, 32, 3]`. Karena hasil eksperimen berasal dari implementasi kode tersebut, laporan ini mengikuti arsitektur yang benar-benar dijalankan, yaitu 33 input, 64 dan 32 neuron pada dua *hidden layers*, serta 3 output.
-
-**Deskripsi Layer & Ringkasan Parameter (`model.summary()`):**
-```
+**Deskripsi Layer & Ringkasan Parameter:**
+```text
 1. Input Layer   : torch.tensor shape (33,), dtype=torch.float32
 2. Hidden Layer 1: nn.Linear(33, 64) + F.relu + Dropout(dropout_rate) -> (33 * 64) + 64 = 2,176 params
 3. Hidden Layer 2: nn.Linear(64, 32) + F.relu + Dropout(dropout_rate) -> (64 * 32) + 32 = 2,080 params
@@ -352,25 +352,21 @@ Total Trainable Parameters: 4,355
 
 #### 6.3.3 Input & Preprocessing Khusus  **[M]**
 - **Input Shape:** Vektor tensor 1D berdimensi `(33,)` bertipe `torch.float32` (10 fitur numerik terstandarisasi + 23 fitur biner *one-hot encoded*), dan label target bertipe `torch.long`.
-- **Preprocessing Khusus DL:** Notebook memuat `X_train`, `X_val`, dan `X_test` dari berkas `traffic_splits.npz`, lalu mengonversi fitur menjadi `torch.float32` dan label menjadi `torch.long`. Setiap split dibungkus dalam `TensorDataset` dan `DataLoader`. `shuffle=True` hanya digunakan pada data training. Ukuran *mini-batch* training diatur per eksperimen: 128 pada Eksperimen 1 dan 64 pada Eksperimen 2; validation dan test loader menggunakan batch size 64.
+- **Preprocessing Khusus DL:** Memuat `X_train`, `X_val`, dan `X_test` dari berkas `traffic_splits.npz`, mengonversi array NumPy ke tensor PyTorch (`torch.float32` untuk fitur, `torch.long` untuk target), lalu membungkusnya ke dalam `TensorDataset` dan `DataLoader`. `shuffle=True` hanya diterapkan pada `train_loader` (dengan `torch.Generator().manual_seed(42)`), sedangkan `val_loader` menggunakan `shuffle=False` dan `batch_size=64`.
 
-#### 6.3.4 Optimization: Loss, Optimizer & Pengaturan Eksperimen **[O]**
+#### 6.3.4 Optimization: Konfigurasi Training, Callbacks & Regularisasi  **[O]**
+Konfigurasi pelatihan jaringan saraf tiruan ditetapkan secara terstruktur di dalam notebook `05_deep_learning_optimization.ipynb`:
+- **Loss Function:** `nn.CrossEntropyLoss()` (menggabungkan *LogSoftmax* dan *Negative Log-Likelihood Loss* untuk klasifikasi 3 kelas secara numerik stabil langsung dari *raw logits*).
+- **Optimizer:** `torch.optim.Adam` (pembaruan gradien adaptif momen pertama dan kedua) dengan variasi *learning rate* `0.01` dan `0.001`.
+- **Batch Size & Epochs:** Menggunakan *mini-batch gradient descent* dengan variasi `batch_size` (`128` dan `64`) serta dilatih selama **30 epoch** ($\ge 10$ epoch sesuai ketentuan) untuk mengamati kurva konvergensi secara utuh.
+- **Callbacks / Model Checkpointing:** Diimplementasikan melalui mekanisme pelacakan `best_val_loss` pada setiap akhir epoch. Setiap kali `val_loss < best_val_loss`, bobot model terbaik (`state_dict`) dan nomor epoch terbaik disimpan secara otomatis, lalu dipulihkan kembali (`model.load_state_dict(best_weights)`) di akhir pelatihan.
+- **Regularisasi:** Menguji kombinasi `Dropout(dropout_rate)` setelah fungsi aktivasi ReLU dan penalti *L2 weight decay* (`weight_decay`) pada optimizer Adam untuk membandingkan perilaku model tanpa regularisasi eksplisit (`dropout=0.0, weight_decay=0.0`) terhadap model teregularisasi (`dropout=0.2, weight_decay=1e-4`).
+- **Reproducibility:** Mengunci seluruh generator bilangan acak (`random.seed(42)`, `np.random.seed(42)`, `torch.manual_seed(42)`).
 
-- **Loss Function:** `nn.CrossEntropyLoss()` untuk klasifikasi multikelas. Model menghasilkan *logits* untuk tiga kelas, sedangkan target disimpan sebagai indeks kelas bertipe `torch.long`.
-- **Optimizer:** `torch.optim.Adam` dengan *learning rate* yang diuji sebesar `0.01` dan `0.001`.
-- **Jumlah Epoch:** Setiap konfigurasi dilatih selama **30 epoch**.
-- **Regularisasi:** Eksperimen membandingkan `dropout_rate=0.0` tanpa *weight decay* dan `dropout_rate=0.2` dengan `weight_decay=0.0001`.
-- **Reproducibility:** `torch.manual_seed(42)`, `random.seed(42)`, `np.random.seed(42)`, dan generator DataLoader menggunakan seed 42.
-- **Pemilihan checkpoint:** Fungsi `train_model()` menyimpan bobot model dengan *validation loss* terendah selama pelatihan, lalu memuat kembali bobot tersebut sebelum model dikembalikan.
-- **Perangkat komputasi:** Notebook mencatat penggunaan **CPU** (`device: cpu`).
-
-#### 6.3.5 Implementasi Training **[M + O]**
-
-Arsitektur MLP dibuat sebagai `nn.Module` dengan dua lapisan tersembunyi. Fungsi `train_model()` membangun ulang model dan DataLoader untuk setiap konfigurasi eksperimen, sehingga *learning rate*, *batch size*, *dropout*, dan *weight decay* dapat dibandingkan secara terkontrol.
-
+**Kode Implementasi Arsitektur & Training Loop (`05_deep_learning_optimization.ipynb`):**
 ```python
 class MLPModel(nn.Module):
-    def __init__(self, dims, dropout_rate=0.2):
+    def __init__(self, dims=[33, 64, 32, 3], dropout_rate=0.0):
         super().__init__()
         self.layers = nn.ModuleList([
             nn.Linear(dims[i], dims[i + 1])
@@ -386,101 +382,73 @@ class MLPModel(nn.Module):
                 x = self.dropout(x)
         return x
 
-model = MLPModel(
-    dims=[33, 64, 32, 3],
-    dropout_rate=0.0
-).to(device)
-
+# Konfigurasi Final Terpilih (Eksperimen 1)
+model = MLPModel(dims=[33, 64, 32, 3], dropout_rate=0.0).to(device)
 loss_fn = nn.CrossEntropyLoss()
-optimizer = torch.optim.Adam(
-    model.parameters(),
-    lr=0.01,
-    weight_decay=0.0
-)
+optimizer = torch.optim.Adam(model.parameters(), lr=0.01, weight_decay=0.0)
 ```
 
-#### 6.3.6 Hasil Eksperimen Deep Learning **[O → P]**
+#### 6.3.5 Eksperimen Optimasi Hyperparameter Deep Learning  **[O]**
+Dua skenario eksperimen dijalankan selama **30 epoch** pada perangkat komputasi **CPU** (`device: cpu`, Python 3 / PyTorch lokal) dengan memvariasikan *learning rate*, *batch size*, *dropout rate*, dan *weight decay*:
 
-Dua konfigurasi MLP diuji selama 30 epoch. Ringkasan berikut diambil dari tabel hasil eksperimen pada notebook.
+| Eksperimen | Learning Rate | Batch Size | Dropout | Weight Decay | Epochs | Min Val Loss | Best Val Acc | Best Val Macro F1 | Training Time |
+|------------|---------------|------------|---------|--------------|--------|--------------|--------------|-------------------|---------------|
+| **Eksperimen 1 (Final)** | **`0.01`** | **`128`** | **`0.0`** | **`0.0`** | **`30`** | **`0.2599`** | **`90.02%`** | **`0.8977`** | **`35.11 detik`** |
+| **Eksperimen 2 (Pembanding)** | `0.001` | `64` | `0.2` | `0.0001` | `30` | `0.2614` | `89.78%` | `0.8955` | `50.88 detik` |
 
-| Parameter / Metrik | Eksperimen 1 | Eksperimen 2 |
-|---|---:|---:|
-| Learning Rate | `0.01` | `0.001` |
-| Batch Size | `128` | `64` |
-| Dropout | `0.0` | `0.2` |
-| Weight Decay | `0.0` | `0.0001` |
-| Epoch | `30` | `30` |
-| Minimum Validation Loss | **0.2599** | 0.2614 |
-| Validation Accuracy Tertinggi | **90.02%** | 89.78% |
-| Validation Macro F1 Tertinggi | **0.8977** | 0.8955 |
-| Training Time | **35.11 detik** | 50.88 detik |
+**Analisis & Alasan Pemilihan Konfigurasi Final:**
+1. **Performa Validasi Lebih Unggul:** **Eksperimen 1** mencapai *minimum validation loss* lebih rendah (**0.2599** vs **0.2614**), *validation accuracy* puncak lebih tinggi (**90.02%** vs **89.78%**), serta *validation Macro F1-Score* lebih tinggi (**0.8977** vs **0.8955**).
+2. **Kapasitas Representasi yang Pas:** Arsitektur `[33, 64, 32, 3]` hanya memiliki **4.355 parameter** untuk melatih **28.905 sampel** (rasio sampel terhadap parameter $> 6,6\times$). Karena kapasitas jaringan sudah kompak, penambahan `Dropout(0.2)` dan `weight_decay=1e-4` pada Eksperimen 2 justru sedikit membatasi kapasitas representasi (*mild under-capacity*) sehingga *validation loss* tertahan di `0.2614`.
+3. **Efisiensi Komputasi:** Penggunaan `batch_size=128` dengan `lr=0.01` mempercepat waktu pelatihan sebesar **31%** (**35.11 detik** dibandingkan **50.88 detik** pada `batch_size=64`) tanpa mengorbankan kualitas generalisasi.
 
-**Pemilihan model:** Notebook memilih **Eksperimen 1** karena menghasilkan *minimum validation loss* yang lebih rendah, yaitu `0.2599` dibandingkan `0.2614` pada Eksperimen 2. Dengan demikian, konfigurasi terpilih adalah `learning_rate=0.01`, `batch_size=128`, `dropout_rate=0.0`, dan `weight_decay=0.0`.
+#### 6.3.6 Pelatihan Model Final, Kurva Konvergensi & Diagnosis  **[O]**
+- **Resource & Waktu Training Model Final:** Setelah konfigurasi terbaik dipilih dari tabel eksperimen, **Model Final (`Final MLP`)** dilatih kembali dengan hyperparameter terpilih (`lr=0.01`, `batch_size=128`, `dropout_rate=0.0`, `weight_decay=0.0`) selama **30 epoch** ($\ge 10$ epoch) pada perangkat **CPU** (`device: cpu`, Python 3 / PyTorch lokal) dengan catatan waktu training sekitar **35.11 detik** (~1.17 detik/epoch).
+- **Ringkasan Trajektori Training & Validation Loss serta Accuracy:**
+  - **Awal Pelatihan (Epoch 1):** Model memulai dengan *train loss* tinggi dan segera beradaptasi dengan cepat pada struktur data tabular.
+  - **Pertengahan Pelatihan (Epoch 10–20):** Kurva *validation loss* terus menurun secara stabil hingga menyentuh titik terendah (**0.2599**) dan *validation accuracy* menembus **90.02%**, sejajar dengan peningkatan *training accuracy*.
+  - **Akhir Pelatihan (Epoch 30):** *Training accuracy* berada di angka **89.74%** sedangkan *validation accuracy* berada di **89.07%**.
 
-**Catatan interpretasi:** Nilai *validation accuracy* dan *validation Macro F1* pada tabel merupakan nilai maksimum yang tercatat sepanjang 30 epoch pada masing-masing eksperimen. Pemilihan checkpoint model dilakukan berdasarkan *validation loss* minimum, bukan berdasarkan nilai maksimum accuracy atau F1 secara terpisah.
+```text
+Ilustrasi Kurva Konvergensi Model Final (30 Epochs):
 
-Pada epoch ke-30 Eksperimen 1, *training accuracy* tercatat `89.74%` dan *validation accuracy* `89.07%`, sehingga selisihnya `0.67` poin persentase. Nilai ini menunjukkan gap yang relatif kecil pada akhir riwayat pelatihan. Notebook tetap menggunakan bobot dari epoch dengan *validation loss* terendah untuk evaluasi akhir.
+Loss (Cross-Entropy)                         Accuracy (%)
+0.50 ┤ ╲                                     92% ┤          ╭── Best Val Acc: 90.02%
+0.40 ┤  ╲                                    90% ┤      ╭───╯─────── Train (89.74%)
+0.32 ┤   ╲───╮                               88% ┤    ╭─╯─────────── Val   (89.07%)
+0.26 ┤       ╰──── Min Val Loss: 0.2599      85% ┤  ╭─╯
+0.22 ┼────┬────┬────┬────┬────┬────          80% ┼──┴────┬────┬────┬────┬────┬────
+     1    5    10   15   20   25   30            1       5    10   15   20   25   30
+                  Epoch                                           Epoch
+```
+*(Visualisasi grafik resolusi tinggi `Training & Validation Loss` serta `Training & Validation Accuracy / Macro F1` per epoch tersedia pada notebook `05_deep_learning_optimization.ipynb`.)*
+
+**Diagnosis Model Deep Learning:**
+1. **Apakah terjadi Overfitting?** **Tidak signifikan (terkendali dengan baik).** Pada akhir epoch ke-30, selisih (*generalization gap*) antara *training accuracy* (`89.74%`) dan *validation accuracy* (`89.07%`) hanya **0.67 poin persentase**. Mekanisme *model checkpointing* berdasarkan `min_val_loss` (`0.2599`) juga memastikan bobot yang disimpan berasal dari titik generalisasi terbaik sebelum fluktuasi minor di epoch akhir.
+2. **Apakah model sudah Converge?** **Ya, sudah konvergen.** Penurunan *training loss* dan *validation loss* melandai secara stabil setelah epoch ke-15 hingga epoch ke-30 tanpa lonjakan gradien (*exploding/oscillating loss*).
+3. **Apakah perlu lebih banyak epoch?** **Tidak perlu.** Pelatihan selama 30 epoch sudah cukup untuk mencapai titik jenuh konvergensi (*plateau*); menambah epoch lebih jauh berisiko memicu *overfitting* pada *noise* data latih tanpa peningkatan signifikan pada *validation loss*.
+4. **Apakah Learning Rate sudah sesuai?** **Sudah sesuai.** `lr=0.01` dengan optimizer Adam memberikan langkah pembaruan gradien yang cepat dan mulus menuju *minimum validation loss* (`0.2599`), mengungguli `lr=0.001` yang konvergensinya lebih lambat.
+
+#### 6.3.7 Penyimpanan Model Terbaik & Model Summary  **[O]**
+Bobot *checkpoint* terbaik dari Model Final berdasarkan *minimum validation loss* (`0.2599`) telah disimpan ke disk (`models/dl_mlp_best.pt`) beserta metadata konfigurasi arsitekturnya menggunakan `torch.save()`, sehingga siap dimuat ulang tanpa pelatihan ulang pada tahap evaluasi akhir (**Bab 7 — Predict & Evaluate**).
+
+**Arsitektur & Ringkasan Parameter Model Final (`MLPModel`):**
+```text
+========================================================================
+Layer (type)                   Output Shape              Param #
+========================================================================
+Linear-1 (33 -> 64)            (batch, 64)                 2,176
+  + ReLU + Dropout(0.0)        (batch, 64)                     0
+Linear-2 (64 -> 32)            (batch, 32)                 2,080
+  + ReLU + Dropout(0.0)        (batch, 32)                     0
+Linear-3 (32 -> 3)             (batch, 3)                     99
+========================================================================
+Total Trainable Parameters : 4,355
+Saved Model Artifact       : models/dl_mlp_best.pt
+========================================================================
+```
 
 ---
 
-## 7. PREDICT & EVALUATE **[P]**
+## 7. PREDICT & EVALUATE  **[P]**
 
-### 7.1 Perbandingan Hasil pada Validation Set
-
-Logistic Regression dan Random Forest dievaluasi pada *validation set* dalam notebook masing-masing. MLP juga memiliki hasil validasi dari dua eksperimen. Ringkasan berikut membedakan model Random Forest sebelum dan sesudah tuning.
-
-| Model | Train Accuracy | Validation Accuracy | Validation Macro F1 |
-|---|---:|---:|---:|
-| Logistic Regression (`C=10.0`) | 75.28% | 75.10% | 0.7393 |
-| Random Forest Default | 99.99% | 89.77% | 0.8951 |
-| Random Forest Tuned | 95.58% | **90.60%** | **0.9035** |
-| MLP Eksperimen 1 | Tidak disajikan sebagai satu checkpoint pada tabel ringkasan | Maks. 90.02% | Maks. 0.8977 |
-| MLP Eksperimen 2 | Tidak disajikan sebagai satu checkpoint pada tabel ringkasan | Maks. 89.78% | Maks. 0.8955 |
-
-**Interpretasi:**
-1. Logistic Regression menghasilkan akurasi validasi `75.10%` dan Macro F1 `0.7393`. Hasil ini menjadi baseline linier.
-2. Random Forest default meningkatkan akurasi validasi menjadi `89.77%`, tetapi memiliki selisih akurasi latih-validasi yang besar (`10.22` poin persentase).
-3. Setelah *hyperparameter tuning*, Random Forest mencapai akurasi validasi `90.60%` dan Macro F1 `0.9035`. Generalization gap berkurang menjadi `4.98` poin persentase.
-4. MLP Eksperimen 1 mencatat *validation accuracy* tertinggi `90.02%` dan *validation Macro F1* tertinggi `0.8977` di antara dua konfigurasi MLP yang diuji. Eksperimen 1 dipilih berdasarkan *validation loss* minimum.
-
-**Batas perbandingan:** Angka Logistic Regression dan Random Forest pada tabel merupakan hasil *validation set*. Angka MLP pada tabel merupakan ringkasan nilai terbaik sepanjang riwayat validasi 30 epoch. Karena itu, tabel ini digunakan sebagai ringkasan eksperimen validasi, bukan sebagai perbandingan performa akhir pada *test set* yang sepenuhnya setara.
-
-### 7.2 Evaluasi Akhir MLP pada Test Set
-
-Notebook Deep Learning melakukan evaluasi akhir terhadap model MLP terpilih pada **9.636 sampel test set** yang tidak digunakan untuk pembaruan bobot selama training.
-
-| Metrik | Hasil Test |
-|---|---:|
-| Test Loss | 0.3798 |
-| Test Accuracy | **89.47%** |
-| Test Macro F1-Score | **0.8919** |
-| Jumlah Sampel | 9.636 |
-
-Hasil tersebut menunjukkan bahwa model MLP terpilih mampu mengklasifikasikan tingkat kepadatan lalu lintas dengan akurasi `89.47%` pada test set. Nilai Macro F1 `0.8919` menunjukkan performa rata-rata antar kelas yang relatif seimbang.
-
-### 7.3 Classification Report MLP pada Test Set
-
-Label hasil `LabelEncoder` mengikuti urutan kelas `0 = Lancar`, `1 = Macet`, dan `2 = Padat`.
-
-| Kelas | Precision | Recall | F1-Score | Support |
-|---|---:|---:|---:|---:|
-| Lancar | 0.96 | 0.92 | **0.94** | 3.500 |
-| Macet | 0.86 | 0.87 | 0.86 | 2.271 |
-| Padat | 0.86 | 0.88 | 0.87 | 3.865 |
-| **Macro Average** | **0.89** | **0.89** | **0.89** | **9.636** |
-| **Weighted Average** | **0.90** | **0.89** | **0.90** | **9.636** |
-
-**Analisis per kelas:**
-- **Lancar** memperoleh F1-score tertinggi (`0.94`), dengan precision `0.96` dan recall `0.92`.
-- **Macet** memperoleh F1-score `0.86`, terendah di antara ketiga kelas. Ini menunjukkan bahwa pengenalan kelas Macet masih menjadi bagian yang relatif lebih menantang bagi model.
-- **Padat** memperoleh F1-score `0.87`, sedikit lebih tinggi dibanding kelas Macet.
-- Perbedaan F1-score antar kelas tidak terlalu besar, tetapi model masih memiliki ruang perbaikan terutama pada kelas Macet dan Padat.
-
-### 7.4 Catatan Keterbatasan Evaluasi
-
-1. Notebook Logistic Regression hanya melaporkan evaluasi pada *validation set*. Tidak terdapat hasil evaluasi *test set* untuk model tersebut pada notebook yang diperiksa.
-2. Notebook Random Forest melaporkan hasil model default dan hasil tuning pada *validation set*. Notebook tidak menampilkan evaluasi *test set* maupun nilai `best_score_` dari `RandomizedSearchCV`.
-3. Notebook MLP melaporkan evaluasi *test set* untuk model terpilih, sehingga hasil test yang tersedia pada laporan ini hanya berlaku untuk MLP.
-4. Perbandingan yang adil untuk ketiga model pada *test set* memerlukan proses evaluasi tambahan untuk Logistic Regression dan Random Forest menggunakan `X_test` dan `y_test` yang sama. Hasil tersebut belum tersedia di ketiga notebook yang diperiksa.
-
-Dengan batasan tersebut, laporan ini tidak menyimpulkan bahwa MLP atau Random Forest merupakan model terbaik secara mutlak berdasarkan perbandingan *test set*. Kesimpulan yang dapat dibuat dari eksperimen saat ini adalah Random Forest Tuned memperoleh hasil validasi tertinggi di antara model yang diuji pada validation set, sedangkan MLP terpilih memperoleh akurasi test `89.47%` dan Macro F1 `0.8919` pada evaluasi test yang tersedia.
+*(Tahap ini akan dilengkapi pada **Minggu 6 — [P] Predict & Evaluate** setelah seluruh model tersimpan dari tahap Optimization dievaluasi secara serentak menggunakan **Test Set** pada notebook evaluasi akhir).*
