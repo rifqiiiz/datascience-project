@@ -41,7 +41,11 @@ Struktur direktori kode dan notebook pada folder `notebooks/` dirinci sebagai be
   Proses optimasi dan penyempurnaan model **Random Forest Classifier** melalui eksplorasi dan pengujian kombinasi *hyperparameter*, analisis hasil pencarian parameter terbaik, serta evaluasi dan komparasi performa model untuk meningkatkan kemampuan klasifikasi tingkat kepadatan lalu lintas (*Lancar*, *Padat*, dan *Macet*).
 * [04_deep_learning_model_design.ipynb](04_deep_learning_model_design.ipynb)  
   Perancangan, pelatihan, dan komparasi eksperimen *hyperparameter* arsitektur jaringan saraf tiruan **Multilayer Perceptron (`MLPModel`)** berbasis **PyTorch** untuk klasifikasi multikelas data tabular lalu lintas.
+* [05_deep_learning_optimization.ipynb](05_deep_learning_optimization.ipynb) Optimasi dan pelatihan model PyTorch MLP ([33, 64, 32, 3]) untuk prediksi kepadatan lalu lintas beserta kurva evaluasi dan penyimpanan bobot terbaik.
 
+## MODEL
+* [dl_mlp_best.pt](dl_mlp_best.pt)
+* [prepocessor.joblib](prepocessor.joblib)
 ---
 
 ## RINGKASAN PROYEK
